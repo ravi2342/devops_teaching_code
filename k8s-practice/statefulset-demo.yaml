@@ -1,0 +1,145 @@
+---
+# Kubernetes StatefulSet Demo
+# StatefulSet: For stateful applications (databases, message queues)
+# Features: Stable pod names, persistent storage, ordered updates
+
+# Create PersistentVolume for each pod
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: statefulset-pv-1
+  labels:
+    type: local
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Delete
+  hostPath:
+    path: /tmp/k8s-statefulset-1
+
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: statefulset-pv-2
+  labels:
+    type: local
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Delete
+  hostPath:
+    path: /tmp/k8s-statefulset-2
+
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: statefulset-pv-3
+  labels:
+    type: local
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Delete
+  hostPath:
+    path: /tmp/k8s-statefulset-3
+
+---
+# StatefulSet with Persistent Storage
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: nginx-statefulset
+  namespace: k8s-practice
+  labels:
+    app: statefulset-demo
+spec:
+  serviceName: nginx-statefulset-service  # Headless service name (required!)
+  replicas: 3
+  selector:
+    matchLabels:
+      app: statefulset-demo
+      type: learning
+  template:
+    metadata:
+      labels:
+        app: statefulset-demo
+        type: learning
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:alpine
+        ports:
+        - containerPort: 80
+          name: web
+        
+        # Mount persistent storage
+        volumeMounts:
+        - name: data
+          mountPath: /data
+        
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+  
+  # VolumeClaimTemplate: Each pod gets its own PVC
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      resources:
+        requests:
+          storage: 1Gi
+
+---
+# Headless Service (required for StatefulSet)
+# Provides stable DNS names: pod-name.service-name.namespace.svc.cluster.local
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-statefulset-service
+  namespace: k8s-practice
+  labels:
+    app: statefulset-demo
+spec:
+  clusterIP: None  # Headless service (no load balancing)
+  ports:
+  - port: 80
+    targetPort: 80
+    protocol: TCP
+    name: web
+  selector:
+    app: statefulset-demo
+    type: learning
+
+---
+# Client Service (optional - for external access)
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-statefulset-client
+  namespace: k8s-practice
+  labels:
+    app: statefulset-demo
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 80
+    protocol: TCP
+  selector:
+    app: statefulset-demo
+    type: learning

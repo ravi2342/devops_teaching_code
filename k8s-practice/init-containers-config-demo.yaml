@@ -1,0 +1,70 @@
+---
+# Kubernetes Init Containers with ConfigMap
+# Init container processes config before app starts
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: init-config
+  namespace: k8s-practice
+  labels:
+    app: init-config-demo
+    type: learning
+data:
+  app-config.conf: |
+    server_name=app-server
+    port=8080
+    environment=development
+    debug=true
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: init-with-config-demo
+  namespace: k8s-practice
+  labels:
+    app: init-config-demo
+    type: learning
+spec:
+  containers:
+  - name: app
+    image: nginx:alpine
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "200m"
+    volumeMounts:
+    - name: config
+      mountPath: /etc/config
+      readOnly: true
+  
+  initContainers:
+  # Process config file before app starts
+  - name: setup-config
+    image: busybox:latest
+    command: ["sh", "-c"]
+    args:
+    - |
+      echo "Initializing configuration..."
+      cp /source-config/app-config.conf /processed-config/
+      echo "Config initialization complete"
+      cat /processed-config/app-config.conf
+    volumeMounts:
+    - name: config-source
+      mountPath: /source-config
+      readOnly: true
+    - name: config
+      mountPath: /processed-config
+  
+  volumes:
+  - name: config-source
+    configMap:
+      name: init-config
+  - name: config
+    emptyDir: {}
+  
+  restartPolicy: Never

@@ -1,0 +1,13 @@
+---
+# Kubernetes Namespace for Practice Demos
+# All k8s-practice demos run in this namespace
+# Use: kubectl apply -f namespace.yaml
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: k8s-practice
+  labels:
+    name: k8s-practice
+    purpose: learning-demos
+    environment: local

@@ -1,0 +1,104 @@
+---
+# Kubernetes ConfigMap Demo
+# ConfigMaps store non-sensitive configuration data
+# Use for: Environment variables, config files, app settings
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: k8s-practice
+  labels:
+    app: configmap-demo
+    type: learning
+data:
+  # Simple key-value configuration
+  APP_ENV: production
+  APP_LOG_LEVEL: info
+  APP_PORT: "8080"
+  
+  # Configuration file (multi-line)
+  nginx.conf: |
+    worker_processes auto;
+    events {
+      worker_connections 1024;
+    }
+    http {
+      server {
+        listen 80;
+        location / {
+          root /usr/share/nginx/html;
+          index index.html;
+        }
+      }
+    }
+  
+  # Application settings
+  database.host: db.example.com
+  database.port: "5432"
+  database.name: myapp_db
+
+---
+# Pod that uses ConfigMap
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-with-config
+  namespace: k8s-practice
+  labels:
+    app: configmap-demo
+    type: learning
+spec:
+  containers:
+  - name: nginx
+    image: nginx:alpine
+    ports:
+    - containerPort: 80
+    
+    # Method 1: Environment variables from ConfigMap
+    env:
+    - name: APP_ENV
+      valueFrom:
+        configMapKeyRef:
+          name: app-config
+          key: APP_ENV
+    - name: APP_LOG_LEVEL
+      valueFrom:
+        configMapKeyRef:
+          name: app-config
+          key: APP_LOG_LEVEL
+    - name: DATABASE_HOST
+      valueFrom:
+        configMapKeyRef:
+          name: app-config
+          key: database.host
+    
+    # Method 2: Volume mount for config files
+    volumeMounts:
+    - name: config-volume
+      mountPath: /etc/nginx/nginx.conf
+      subPath: nginx.conf
+  
+  volumes:
+  - name: config-volume
+    configMap:
+      name: app-config
+
+---
+# Service to access the pod
+apiVersion: v1
+kind: Service
+metadata:
+  name: configmap-demo-service
+  namespace: k8s-practice
+  labels:
+    app: configmap-demo
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 80
+    protocol: TCP
+  selector:
+    app: configmap-demo
+    type: learning

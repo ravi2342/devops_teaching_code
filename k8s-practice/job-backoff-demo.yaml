@@ -1,0 +1,35 @@
+---
+# Kubernetes Job with Backoff Demo
+# Shows automatic retry with exponential backoff
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: retry-job
+  namespace: k8s-practice
+  labels:
+    app: job-backoff-demo
+    type: learning
+spec:
+  # Keep running for 5 minutes max
+  activeDeadlineSeconds: 300
+  # Retry up to 3 times
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: job-backoff-demo
+    spec:
+      containers:
+      - name: demo
+        image: busybox:latest
+        command: ["sh", "-c"]
+        args: ["if [ $RANDOM -gt 16384 ]; then exit 0; else exit 1; fi"]
+        resources:
+          requests:
+            memory: "32Mi"
+            cpu: "50m"
+          limits:
+            memory: "64Mi"
+            cpu: "100m"
+      restartPolicy: Never

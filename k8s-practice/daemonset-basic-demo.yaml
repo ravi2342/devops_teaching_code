@@ -1,0 +1,58 @@
+---
+# Kubernetes DaemonSet Demo - Basic
+# DaemonSets ensure a pod runs on EVERY node in the cluster
+
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-monitor
+  namespace: k8s-practice
+  labels:
+    app: daemonset-demo
+    type: learning
+spec:
+  selector:
+    matchLabels:
+      app: node-monitor
+  template:
+    metadata:
+      labels:
+        app: node-monitor
+        type: learning
+    spec:
+      # Run on all nodes (including control plane if tolerated)
+      tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
+      containers:
+      - name: monitor
+        image: nginx:alpine
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+        # Mount node info
+        volumeMounts:
+        - name: host-root
+          mountPath: /host
+          readOnly: true
+        ports:
+        - containerPort: 80
+      volumes:
+      - name: host-root
+        hostPath:
+          path: /
+          type: Directory
+      # Prefer not to schedule on control plane
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+              - key: node-role.kubernetes.io/control-plane
+                operator: DoesNotExist

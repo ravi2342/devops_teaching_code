@@ -1,0 +1,24 @@
+---
+# Kubernetes ResourceQuota - Compute Demo
+# Limit CPU and Memory in namespace
+
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: compute-quota
+  namespace: k8s-practice
+  labels:
+    app: quota-compute-demo
+    type: learning
+spec:
+  hard:
+    # Pod limits
+    pods: "10"
+    # CPU limits (sum of all container requests)
+    requests.cpu: "2"
+    # Memory limits (sum of all container requests)
+    requests.memory: "1Gi"
+    # CPU limit caps (sum of all container limits)
+    limits.cpu: "4"
+    # Memory limit caps (sum of all container limits)
+    limits.memory: "2Gi"

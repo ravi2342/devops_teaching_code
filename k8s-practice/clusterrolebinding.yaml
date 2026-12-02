@@ -1,0 +1,38 @@
+---
+# Kubernetes ClusterRoleBindings (Cluster-wide)
+# ClusterRoleBindings connect ClusterRoles to subjects across all namespaces
+
+# ClusterRoleBinding 1: Grant cluster-admin role to app-admin ServiceAccount
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: admin-cluster-access
+  labels:
+    app: rbac-demo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin-role
+subjects:
+# ServiceAccount in k8s-practice namespace
+- kind: ServiceAccount
+  name: app-admin
+  namespace: k8s-practice
+
+---
+# ClusterRoleBinding 2: Grant namespace-viewer role to app-reader ServiceAccount
+# (allows viewing resources across all namespaces)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: viewer-cluster-access
+  labels:
+    app: rbac-demo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: namespace-viewer
+subjects:
+- kind: ServiceAccount
+  name: app-reader
+  namespace: k8s-practice

@@ -1,0 +1,41 @@
+---
+# Kubernetes Taints and Tolerations - GPU Pods
+# Pods WITH toleration (can run on tainted nodes)
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gpu-pods
+  namespace: k8s-practice
+  labels:
+    app: taints-gpu-demo
+    type: learning
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: gpu-pods
+  template:
+    metadata:
+      labels:
+        app: gpu-pods
+        type: learning
+    spec:
+      # Tolerate gpu=true taint
+      tolerations:
+      - key: gpu
+        operator: Equal
+        value: "true"
+        effect: NoSchedule
+      containers:
+      - name: app
+        image: nginx:alpine
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+        ports:
+        - containerPort: 80

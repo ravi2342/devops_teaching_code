@@ -1,0 +1,233 @@
+---
+# emptyDir Demo - Temporary shared storage between containers
+# emptyDir volumes are created when pod starts, deleted when pod stops
+# Perfect for: Temporary cache, shared state between containers, scratch space
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: emptydir-basic
+  namespace: k8s-practice
+  labels:
+    app: emptydir-demo
+spec:
+  containers:
+  # Container 1: Writer - writes data to emptyDir
+  - name: writer
+    image: busybox:latest
+    command:
+      - sh
+      - -c
+      - |
+        echo "Writing data to shared volume..."
+        echo "Hello from Writer Container" > /shared-data/message.txt
+        echo "Timestamp: $(date)" >> /shared-data/message.txt
+        echo "Pod Name: $HOSTNAME" >> /shared-data/message.txt
+        echo "Data written. Keeping container alive..."
+        sleep 300
+    volumeMounts:
+    - name: shared-storage
+      mountPath: /shared-data
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "200m"
+  
+  # Container 2: Reader - reads data written by writer
+  - name: reader
+    image: busybox:latest
+    command:
+      - sh
+      - -c
+      - |
+        echo "Waiting for writer to write data..."
+        sleep 3
+        echo "=== Reading from shared volume ==="
+        cat /shared-data/message.txt
+        echo ""
+        echo "Listing files in shared volume:"
+        ls -la /shared-data/
+        echo "Keeping container alive..."
+        sleep 300
+    volumeMounts:
+    - name: shared-storage
+      mountPath: /shared-data
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "200m"
+  
+  # Volume definition
+  volumes:
+  - name: shared-storage
+    emptyDir: {}
+  
+  automountServiceAccountToken: false
+
+---
+# emptyDir with sizeLimit - Restrict emptyDir size
+apiVersion: v1
+kind: Pod
+metadata:
+  name: emptydir-limited
+  namespace: k8s-practice
+  labels:
+    app: emptydir-demo
+spec:
+  containers:
+  - name: app
+    image: nginx:alpine
+    volumeMounts:
+    - name: cache
+      mountPath: /tmp/cache
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "200m"
+  
+  volumes:
+  - name: cache
+    emptyDir:
+      sizeLimit: 100Mi  # Limit emptyDir to 100Mi
+  
+  automountServiceAccountToken: false
+
+---
+# Init Container + emptyDir - Share files from init to main container
+apiVersion: v1
+kind: Pod
+metadata:
+  name: emptydir-init-main
+  namespace: k8s-practice
+  labels:
+    app: emptydir-demo
+spec:
+  initContainers:
+  - name: prepare-config
+    image: busybox:latest
+    command:
+      - sh
+      - -c
+      - |
+        echo "Init: Creating config files..."
+        mkdir -p /prep-data/config
+        echo "server_name=production" > /prep-data/config/app.conf
+        echo "debug=false" >> /prep-data/config/app.conf
+        echo "Init: Config ready"
+    volumeMounts:
+    - name: shared-prep
+      mountPath: /prep-data
+  
+  containers:
+  - name: main-app
+    image: busybox:latest
+    command:
+      - sh
+      - -c
+      - |
+        echo "Main: Reading prepared config..."
+        cat /data/config/app.conf
+        echo "Main: Config loaded successfully"
+        sleep 300
+    volumeMounts:
+    - name: shared-prep
+      mountPath: /data
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "200m"
+  
+  volumes:
+  - name: shared-prep
+    emptyDir: {}
+  
+  automountServiceAccountToken: false
+
+---
+# Multi-container app with emptyDir for logs
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: emptydir-app
+  namespace: k8s-practice
+  labels:
+    app: emptydir-demo
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: emptydir-app
+  template:
+    metadata:
+      labels:
+        app: emptydir-app
+    spec:
+      containers:
+      # Application container
+      - name: app
+        image: nginx:alpine
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        - name: shared-logs
+          mountPath: /var/log/nginx
+        - name: tmp-cache
+          mountPath: /tmp
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+      
+      # Sidecar: Log collector
+      - name: log-collector
+        image: busybox:latest
+        command:
+          - sh
+          - -c
+          - |
+            while true; do
+              if [ -f /logs/access.log ]; then
+                echo "=== Recent logs ==="
+                tail -5 /logs/access.log
+              fi
+              sleep 10
+            done
+        volumeMounts:
+        - name: shared-logs
+          mountPath: /logs
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+      
+      volumes:
+      - name: shared-logs
+        emptyDir: {}
+      - name: tmp-cache
+        emptyDir:
+          sizeLimit: 50Mi
+      
+      automountServiceAccountToken: false

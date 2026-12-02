@@ -1,0 +1,18 @@
+---
+# Kubernetes ResourceQuota - Storage Demo
+# Limit storage usage in namespace
+
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: storage-quota
+  namespace: k8s-practice
+  labels:
+    app: quota-storage-demo
+    type: learning
+spec:
+  hard:
+    # PersistentVolumeClaim storage limit
+    requests.storage: "10Gi"
+    # Number of PVCs allowed
+    persistentvolumeclaims: "5"

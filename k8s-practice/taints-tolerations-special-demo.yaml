@@ -1,0 +1,59 @@
+---
+# Kubernetes Taints and Tolerations - Special Pods
+# Tolerates multiple taints
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: special-pods
+  namespace: k8s-practice
+  labels:
+    app: taints-special-demo
+    type: learning
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: special-pods
+  template:
+    metadata:
+      labels:
+        app: special-pods
+        type: learning
+    spec:
+      # Tolerate multiple taints
+      tolerations:
+      # Tolerate "special=true" with NoSchedule
+      - key: special
+        operator: Equal
+        value: "true"
+        effect: NoSchedule
+      # Tolerate "maintenance=true" with NoExecute (evicts existing pods)
+      - key: maintenance
+        operator: Equal
+        value: "true"
+        effect: NoExecute
+        # Grace period before eviction (seconds)
+        tolerationSeconds: 300
+      # Tolerate any taint with key "general"
+      - key: general
+        operator: Exists
+        effect: NoSchedule
+      containers:
+      - name: app
+        image: nginx:alpine
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+        ports:
+        - containerPort: 80
+
+---
+# Example commands to test taints:
+# kubectl taint nodes <node-name> gpu=true:NoSchedule        # Add taint
+# kubectl taint nodes <node-name> gpu=true:NoSchedule-       # Remove taint
+# kubectl taint nodes <node-name> maintenance=true:NoExecute # Evict existing pods

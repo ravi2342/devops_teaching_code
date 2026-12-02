@@ -1,0 +1,51 @@
+---
+# Kubernetes PodDisruptionBudget - Critical App Demo
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: critical-app
+  namespace: k8s-practice
+  labels:
+    app: pdb-critical-demo
+    type: learning
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: critical-app
+  template:
+    metadata:
+      labels:
+        app: critical-app
+        tier: critical
+        type: learning
+    spec:
+      containers:
+      - name: app
+        image: nginx:alpine
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+        ports:
+        - containerPort: 80
+
+---
+# PDB for critical app: Keep 3 replicas minimum
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: critical-app-pdb
+  namespace: k8s-practice
+  labels:
+    app: pdb-critical-demo
+    type: learning
+spec:
+  minAvailable: 3  # Must keep 3 pods running (out of 5)
+  selector:
+    matchLabels:
+      app: critical-app

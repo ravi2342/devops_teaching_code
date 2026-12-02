@@ -1,0 +1,37 @@
+---
+# Kubernetes DaemonSet with NodeSelector
+# Run only on nodes with specific labels
+
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: worker-logger
+  namespace: k8s-practice
+  labels:
+    app: daemonset-selector-demo
+    type: learning
+spec:
+  selector:
+    matchLabels:
+      app: worker-logger
+  template:
+    metadata:
+      labels:
+        app: worker-logger
+        type: learning
+    spec:
+      # Only schedule on worker nodes (not control plane)
+      nodeSelector:
+        node-role.kubernetes.io/worker: ""
+      containers:
+      - name: logger
+        image: busybox:latest
+        command: ["sh", "-c"]
+        args: ["while true; do echo 'Logging from $(hostname) at $(date)'; sleep 60; done"]
+        resources:
+          requests:
+            memory: "32Mi"
+            cpu: "50m"
+          limits:
+            memory: "64Mi"
+            cpu: "100m"

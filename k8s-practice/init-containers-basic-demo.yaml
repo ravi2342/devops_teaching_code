@@ -1,0 +1,69 @@
+---
+# Kubernetes Init Containers Demo - Basic
+# Init containers run before the main app container and must complete successfully
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: init-containers-demo
+  namespace: k8s-practice
+  labels:
+    app: init-demo
+    type: learning
+spec:
+  containers:
+  # Main application container
+  - name: app
+    image: nginx:alpine
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "200m"
+    ports:
+    - containerPort: 80
+    volumeMounts:
+    - name: shared-data
+      mountPath: /usr/share/nginx/html
+  
+  # Init containers (run in order, before 'app' container starts)
+  initContainers:
+  # Step 1: Download content
+  - name: download-content
+    image: busybox:latest
+    command: ["sh", "-c"]
+    args: 
+    - |
+      echo "Init Step 1: Downloading content..."
+      echo "<h1>Downloaded Content</h1><p>Generated at $(date)</p>" > /init-data/index.html
+      ls -la /init-data/
+    volumeMounts:
+    - name: shared-data
+      mountPath: /init-data
+  
+  # Step 2: Validate content
+  - name: validate-content
+    image: busybox:latest
+    command: ["sh", "-c"]
+    args:
+    - |
+      echo "Init Step 2: Validating content..."
+      if [ -f /init-data/index.html ]; then
+        echo "✓ Content validation successful"
+        cat /init-data/index.html
+      else
+        echo "✗ Content validation failed"
+        exit 1
+      fi
+    volumeMounts:
+    - name: shared-data
+      mountPath: /init-data
+  
+  # Shared storage between init containers and app
+  volumes:
+  - name: shared-data
+    emptyDir: {}
+  
+  restartPolicy: Never

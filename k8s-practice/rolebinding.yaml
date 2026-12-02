@@ -1,0 +1,57 @@
+---
+# Kubernetes RoleBindings (Namespace-scoped)
+# RoleBindings connect Roles to ServiceAccounts within a namespace
+
+# RoleBinding 1: Grant pod-reader role to app-reader ServiceAccount
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: read-pods
+  namespace: k8s-practice
+  labels:
+    app: rbac-demo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: pod-reader
+subjects:
+# Bind to ServiceAccount in this namespace
+- kind: ServiceAccount
+  name: app-reader
+  namespace: k8s-practice
+
+---
+# RoleBinding 2: Grant pod-developer role to app-developer ServiceAccount
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: develop-pods
+  namespace: k8s-practice
+  labels:
+    app: rbac-demo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: pod-developer
+subjects:
+- kind: ServiceAccount
+  name: app-developer
+  namespace: k8s-practice
+
+---
+# RoleBinding 3: Grant namespace-admin role to app-admin ServiceAccount
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: admin-namespace
+  namespace: k8s-practice
+  labels:
+    app: rbac-demo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: namespace-admin
+subjects:
+- kind: ServiceAccount
+  name: app-admin
+  namespace: k8s-practice

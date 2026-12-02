@@ -1,0 +1,71 @@
+---
+# Kubernetes Ingress - Web App
+# Deployment + Service for web app
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-app
+  namespace: k8s-practice
+  labels:
+    app: ingress-demo
+    type: learning
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web-app
+  template:
+    metadata:
+      labels:
+        app: web-app
+        type: learning
+    spec:
+      containers:
+      - name: web
+        image: nginx:alpine
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+        volumeMounts:
+        - name: html
+          mountPath: /usr/share/nginx/html
+      volumes:
+      - name: html
+        configMap:
+          name: web-content
+  
+---
+# ConfigMap with HTML content
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-content
+  namespace: k8s-practice
+  labels:
+    app: ingress-demo
+data:
+  index.html: |
+    <h1>Web App</h1>
+    <p>This is the web application</p>
+
+---
+# Service for Web App
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-app-service
+  namespace: k8s-practice
+  labels:
+    app: ingress-demo
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 80
+  selector:
+    app: web-app

@@ -1,0 +1,64 @@
+---
+# Deployment: Rolling Update Demo
+# Shows the difference between ReplicaSet and Deployment
+# Watch how Deployment updates pods gradually with ZERO downtime!
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: k8s-practice
+  name: nginx-deployment
+  labels:
+    app: nginx-deploy
+    type: deployment-demo
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1        # Create 1 extra pod during update
+      maxUnavailable: 0  # Never let pods go down (zero downtime)
+  selector:
+    matchLabels:
+      app: nginx-deploy
+      type: deployment-demo
+  template:
+    metadata:
+      labels:
+        app: nginx-deploy
+        type: deployment-demo
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.20-alpine  # Starting with version 1.20
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+
+---
+# Service to access Deployment pods
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: k8s-practice
+  name: nginx-deploy-service
+spec:
+  selector:
+    app: nginx-deploy
+    type: deployment-demo
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 80
+    protocol: TCP
+
+
+  ---
+  
+

@@ -1,0 +1,78 @@
+---
+# Kubernetes LimitRange Demo
+# Set default/min/max requests and limits per pod/container
+
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: pod-limits
+  namespace: k8s-practice
+  labels:
+    app: limitrange-demo
+    type: learning
+spec:
+  limits:
+  # Container level limits
+  - type: Container
+    # Default requests (if not specified)
+    default:
+      memory: "128Mi"
+      cpu: "200m"
+    # Default limits (if not specified)
+    defaultRequest:
+      memory: "64Mi"
+      cpu: "100m"
+    # Minimum allowed
+    min:
+      memory: "32Mi"
+      cpu: "50m"
+    # Maximum allowed
+    max:
+      memory: "512Mi"
+      cpu: "500m"
+  # Pod level limits
+  - type: Pod
+    # Minimum total for all containers in pod
+    min:
+      memory: "64Mi"
+      cpu: "100m"
+    # Maximum total for all containers in pod
+    max:
+      memory: "1Gi"
+      cpu: "1000m"
+
+---
+# Example Deployment that respects limits
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quota-compliant-app
+  namespace: k8s-practice
+  labels:
+    app: limitrange-demo
+    type: learning
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: quota-compliant-app
+  template:
+    metadata:
+      labels:
+        app: quota-compliant-app
+        type: learning
+    spec:
+      containers:
+      - name: app
+        image: nginx:alpine
+        resources:
+          # Must specify requests (enforced by LimitRange)
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          # Must specify limits (enforced by LimitRange)
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+        ports:
+        - containerPort: 80

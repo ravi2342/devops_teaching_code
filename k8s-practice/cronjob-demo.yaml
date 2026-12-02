@@ -1,0 +1,38 @@
+---
+# Kubernetes CronJob Demo
+# CronJobs run Jobs on a schedule (like cron in Linux)
+
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: hello-cronjob
+  namespace: k8s-practice
+  labels:
+    app: cronjob-demo
+    type: learning
+spec:
+  # Run every minute (useful for testing, normally would be longer)
+  schedule: "*/1 * * * *"
+  # Keep only 1 successful and 1 failed job history
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: cronjob-demo
+        spec:
+          containers:
+          - name: hello
+            image: busybox:latest
+            command: ["sh", "-c"]
+            args: ["echo 'CronJob running at $(date)'; sleep 3"]
+            resources:
+              requests:
+                memory: "32Mi"
+                cpu: "50m"
+              limits:
+                memory: "64Mi"
+                cpu: "100m"
+          restartPolicy: Never

@@ -1,0 +1,79 @@
+---
+# Kubernetes HPA - Memory-based Scaling Demo
+
+# Deployment to scale
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hpa-memory-app
+  namespace: k8s-practice
+  labels:
+    app: hpa-memory-demo
+    type: learning
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hpa-memory-app
+  template:
+    metadata:
+      labels:
+        app: hpa-memory-app
+        type: learning
+    spec:
+      containers:
+      - name: app
+        image: nginx:alpine
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+        ports:
+        - containerPort: 80
+
+---
+# Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: hpa-memory-service
+  namespace: k8s-practice
+  labels:
+    app: hpa-memory-demo
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 80
+  selector:
+    app: hpa-memory-app
+
+---
+# HPA: Scale based on Memory usage
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: hpa-memory-scaler
+  namespace: k8s-practice
+  labels:
+    app: hpa-memory-demo
+    type: learning
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: hpa-memory-app
+  
+  minReplicas: 1
+  maxReplicas: 4
+  
+  metrics:
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 70  # Scale up if Memory > 70%

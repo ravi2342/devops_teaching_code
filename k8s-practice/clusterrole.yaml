@@ -1,0 +1,63 @@
+---
+# Kubernetes ClusterRoles (Cluster-wide)
+# ClusterRoles define permissions across all namespaces
+
+# ClusterRole 1: View nodes and cluster-wide resources
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: node-viewer
+  labels:
+    app: rbac-demo
+rules:
+# Can view nodes
+- apiGroups: [""]
+  resources: ["nodes"]
+  verbs: ["get", "list", "watch"]
+# Can view persistent volumes
+- apiGroups: [""]
+  resources: ["persistentvolumes"]
+  verbs: ["get", "list", "watch"]
+# Can view storage classes
+- apiGroups: ["storage.k8s.io"]
+  resources: ["storageclasses"]
+  verbs: ["get", "list", "watch"]
+
+---
+# ClusterRole 2: View all namespaces and resources
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: namespace-viewer
+  labels:
+    app: rbac-demo
+rules:
+# View namespaces
+- apiGroups: [""]
+  resources: ["namespaces"]
+  verbs: ["get", "list", "watch"]
+# View pods in all namespaces
+- apiGroups: [""]
+  resources: ["pods", "pods/log"]
+  verbs: ["get", "list", "watch"]
+# View services in all namespaces
+- apiGroups: [""]
+  resources: ["services"]
+  verbs: ["get", "list", "watch"]
+
+---
+# ClusterRole 3: Cluster Admin (full cluster access)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cluster-admin-role
+  labels:
+    app: rbac-demo
+rules:
+# All resources, all verbs
+- apiGroups: ["*"]
+  resources: ["*"]
+  verbs: ["*"]
+# Non-resource URLs (like /metrics, /logs)
+- nonResourceURLs: ["*"]
+  verbs: ["*"]

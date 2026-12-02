@@ -1,0 +1,83 @@
+---
+# Kubernetes RBAC Demo Pods
+# These pods demonstrate RBAC in action by using different ServiceAccounts
+
+# Pod 1: Reader Pod - Uses app-reader ServiceAccount (read-only access)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: reader-pod
+  namespace: k8s-practice
+  labels:
+    app: rbac-demo
+    role: reader
+spec:
+  serviceAccountName: app-reader
+  automountServiceAccountToken: true
+  containers:
+  - name: nginx
+    image: nginx:alpine
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "200m"
+    ports:
+    - containerPort: 80
+  restartPolicy: Never
+
+---
+# Pod 2: Developer Pod - Uses app-developer ServiceAccount (can create/modify)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: developer-pod
+  namespace: k8s-practice
+  labels:
+    app: rbac-demo
+    role: developer
+spec:
+  serviceAccountName: app-developer
+  automountServiceAccountToken: true
+  containers:
+  - name: nginx
+    image: nginx:alpine
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "200m"
+    ports:
+    - containerPort: 80
+  restartPolicy: Never
+
+---
+# Pod 3: Admin Pod - Uses app-admin ServiceAccount (full namespace access)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: admin-pod
+  namespace: k8s-practice
+  labels:
+    app: rbac-demo
+    role: admin
+spec:
+  serviceAccountName: app-admin
+  automountServiceAccountToken: true
+  containers:
+  - name: nginx
+    image: nginx:alpine
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "200m"
+    ports:
+    - containerPort: 80
+  restartPolicy: Never

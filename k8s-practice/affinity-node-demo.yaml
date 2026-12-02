@@ -1,0 +1,52 @@
+---
+# Kubernetes Node Affinity Demo
+# Schedule pods on specific nodes based on labels
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-affinity-pods
+  namespace: k8s-practice
+  labels:
+    app: affinity-node-demo
+    type: learning
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: node-affinity-pods
+  template:
+    metadata:
+      labels:
+        app: node-affinity-pods
+        type: learning
+    spec:
+      affinity:
+        nodeAffinity:
+          # Required: MUST match (hard requirement)
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/os
+                operator: In
+                values:
+                - linux
+          # Preferred: try to match (soft preference)
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+              - key: node-role.kubernetes.io/control-plane
+                operator: DoesNotExist
+      containers:
+      - name: app
+        image: nginx:alpine
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+        ports:
+        - containerPort: 80

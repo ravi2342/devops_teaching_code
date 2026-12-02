@@ -1,0 +1,51 @@
+---
+# Kubernetes PodDisruptionBudget - Max Unavailable Demo
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pdb-max-unavailable-app
+  namespace: k8s-practice
+  labels:
+    app: pdb-max-demo
+    type: learning
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: pdb-max-unavailable-app
+  template:
+    metadata:
+      labels:
+        app: pdb-max-unavailable-app
+        type: learning
+    spec:
+      containers:
+      - name: app
+        image: nginx:alpine
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+        ports:
+        - containerPort: 80
+
+---
+# PDB: Maximum Unavailable Pods
+# Allow at most 1 pod to be disrupted at a time
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: pdb-max-unavailable
+  namespace: k8s-practice
+  labels:
+    app: pdb-max-demo
+    type: learning
+spec:
+  maxUnavailable: 1  # At most 1 pod can be disrupted
+  selector:
+    matchLabels:
+      app: pdb-max-unavailable-app

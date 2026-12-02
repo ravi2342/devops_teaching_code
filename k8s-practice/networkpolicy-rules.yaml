@@ -1,0 +1,134 @@
+---
+# Kubernetes NetworkPolicy Demo - Rules
+# NetworkPolicies enforce traffic rules in 3-tier application
+
+# NetworkPolicy 1: Default Deny All Ingress
+# Blocks all incoming traffic to all pods (zero-trust approach)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: k8s-practice
+  labels:
+    policy: security
+    type: learning
+spec:
+  podSelector: {}  # Applies to ALL pods in namespace
+  policyTypes:
+  - Ingress
+
+---
+# NetworkPolicy 2: Allow External Traffic to Frontend
+# Frontend is exposed, can receive traffic from anywhere
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend-ingress
+  namespace: k8s-practice
+  labels:
+    policy: security
+    type: learning
+spec:
+  podSelector:
+    matchLabels:
+      app: frontend
+      tier: web
+  policyTypes:
+  - Ingress
+  ingress:
+  - from: []  # Empty 'from' = allow from ANY source
+    ports:
+    - protocol: TCP
+      port: 80
+
+---
+# NetworkPolicy 3: Allow Backend Traffic ONLY from Frontend
+# Backend can ONLY receive traffic from frontend pods
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-backend-from-frontend
+  namespace: k8s-practice
+  labels:
+    policy: security
+    type: learning
+spec:
+  podSelector:
+    matchLabels:
+      app: backend
+      tier: api
+  policyTypes:
+  - Ingress
+  ingress:
+  # Only allow from pods with labels: app=frontend, tier=web
+  - from:
+    - podSelector:
+        matchLabels:
+          app: frontend
+          tier: web
+    ports:
+    - protocol: TCP
+      port: 8080
+
+---
+# NetworkPolicy 4: Allow Database Traffic ONLY from Backend
+# Database can ONLY receive traffic from backend pods
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-database-from-backend
+  namespace: k8s-practice
+  labels:
+    policy: security
+    type: learning
+spec:
+  podSelector:
+    matchLabels:
+      app: database
+      tier: data
+  policyTypes:
+  - Ingress
+  # Only allow from pods with labels: app=backend, tier=api
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: backend
+          tier: api
+    ports:
+    - protocol: TCP
+      port: 3306
+
+---
+# NetworkPolicy 5: Allow Backend Egress to Database
+# Backend can ONLY communicate with database (good practice)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-backend-to-database
+  namespace: k8s-practice
+  labels:
+    policy: security
+    type: learning
+spec:
+  podSelector:
+    matchLabels:
+      app: backend
+      tier: api
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: database
+          tier: data
+    ports:
+    - protocol: TCP
+      port: 3306
+  # Allow DNS for service discovery
+  - to:
+    - namespaceSelector: {}
+    ports:
+    - protocol: UDP
+      port: 53

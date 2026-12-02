@@ -1,0 +1,62 @@
+---
+# Kubernetes NetworkPolicy Demo - Services
+# Services for each tier in the 3-tier application
+
+# Service 1: Frontend (exposed)
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-service
+  namespace: k8s-practice
+  labels:
+    app: frontend
+    type: learning
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 80
+    protocol: TCP
+  selector:
+    app: frontend
+    tier: web
+
+---
+# Service 2: Backend (internal only)
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+  namespace: k8s-practice
+  labels:
+    app: backend
+    type: learning
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8080
+    targetPort: 8080
+    protocol: TCP
+  selector:
+    app: backend
+    tier: api
+
+---
+# Service 3: Database (internal only)
+apiVersion: v1
+kind: Service
+metadata:
+  name: database-service
+  namespace: k8s-practice
+  labels:
+    app: database
+    type: learning
+spec:
+  type: ClusterIP
+  ports:
+  - port: 3306
+    targetPort: 3306
+    protocol: TCP
+  selector:
+    app: database
+    tier: data

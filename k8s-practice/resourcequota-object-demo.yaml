@@ -1,0 +1,20 @@
+---
+# Kubernetes ResourceQuota - Object Count Demo
+# Limit object counts in namespace
+
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: object-quota
+  namespace: k8s-practice
+  labels:
+    app: quota-object-demo
+    type: learning
+spec:
+  hard:
+    # Count resource types
+    pods: "20"
+    deployments.apps: "10"
+    services: "10"
+    configmaps: "20"
+    secrets: "20"

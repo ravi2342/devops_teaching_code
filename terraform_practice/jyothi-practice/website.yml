@@ -1,0 +1,28 @@
+---
+- name: Deploy a static website
+  hosts: dev
+  become: true
+  tasks:
+    - name: Install httpd
+      ansible.builtin.dnf:
+        name: httpd
+        state: present
+ 
+    - name: Start httpd and enable it at boot
+      ansible.builtin.service:
+        name: httpd
+        state: started
+        enabled: true
+ 
+    - name: Publish the home page
+      ansible.builtin.copy:
+        dest: /var/www/html/index.html
+        mode: "0644"
+        content: |
+          <html>
+            <h1>Deployed by Ansible on {{ inventory_hostname }}</h1>
+          </html>
+    - name : Verify the home page is accessible
+      ansible.builtin.uri:
+        url: http://localhost/
+        status_code: 200

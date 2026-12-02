@@ -1,0 +1,174 @@
+---
+# Kubernetes Probes Demo
+# Three types of probes to monitor pod health:
+# 1. Liveness Probe: Is pod still alive?
+# 2. Readiness Probe: Can pod accept traffic?
+# 3. Startup Probe: Has pod finished starting up?
+
+# Simple web server with health endpoints
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: health-check-script
+  namespace: k8s-practice
+data:
+  startup.sh: |
+    #!/bin/sh
+    # Simulate startup time
+    echo "Starting up..."
+    sleep 10
+    echo "Startup complete"
+  
+  # Health check script
+  health.sh: |
+    #!/bin/sh
+    # Check if app is healthy
+    curl -f http://localhost:80/health 2>/dev/null
+    exit $?
+
+---
+# Pod with all three probes
+apiVersion: v1
+kind: Pod
+metadata:
+  name: probe-demo-pod
+  namespace: k8s-practice
+  labels:
+    app: probes-demo
+    type: learning
+spec:
+  containers:
+  - name: nginx
+    image: nginx:alpine
+    ports:
+    - containerPort: 80
+      name: http
+    
+    # STARTUP PROBE: Checks if app has finished starting
+    # Pod won't be considered ready until startup probe succeeds
+    startupProbe:
+      httpGet:
+        path: /
+        port: 80
+      initialDelaySeconds: 0
+      periodSeconds: 2         # Check every 2 seconds
+      timeoutSeconds: 1        # Wait max 1 second
+      failureThreshold: 30     # Fail after 30 failures (60 seconds max)
+      successThreshold: 1      # Success after 1 success
+    
+    # READINESS PROBE: Checks if pod can accept traffic
+    # Pod is added to service only when ready probe succeeds
+    readinessProbe:
+      httpGet:
+        path: /
+        port: 80
+      initialDelaySeconds: 5   # Wait 5 seconds before first check
+      periodSeconds: 10        # Check every 10 seconds
+      timeoutSeconds: 2        # Wait max 2 seconds
+      failureThreshold: 3      # Remove from service after 3 failures
+      successThreshold: 1      # Add back to service after 1 success
+    
+    # LIVENESS PROBE: Checks if pod is still alive
+    # Pod is restarted if liveness probe fails
+    livenessProbe:
+      httpGet:
+        path: /
+        port: 80
+      initialDelaySeconds: 10  # Wait 10 seconds before first check
+      periodSeconds: 15        # Check every 15 seconds
+      timeoutSeconds: 2        # Wait max 2 seconds
+      failureThreshold: 3      # Restart pod after 3 failures
+      successThreshold: 1      # Pod is healthy after 1 success
+    
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "200m"
+
+---
+# Deployment with all probes (for real-world scenario)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: probes-deployment
+  namespace: k8s-practice
+  labels:
+    app: probes-demo
+    type: learning
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: probes-demo
+      type: learning
+  template:
+    metadata:
+      labels:
+        app: probes-demo
+        type: learning
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:alpine
+        ports:
+        - containerPort: 80
+          name: http
+        
+        # STARTUP PROBE (for slow-starting apps)
+        startupProbe:
+          httpGet:
+            path: /
+            port: 80
+          periodSeconds: 2
+          failureThreshold: 30  # Max 60 seconds to start
+        
+        # READINESS PROBE (for traffic decisions)
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 2
+          failureThreshold: 3
+        
+        # LIVENESS PROBE (for health monitoring)
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 10
+          periodSeconds: 15
+          timeoutSeconds: 2
+          failureThreshold: 3  # Restart after 3 failures
+        
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+
+---
+# Service for probes demo
+apiVersion: v1
+kind: Service
+metadata:
+  name: probes-demo-service
+  namespace: k8s-practice
+  labels:
+    app: probes-demo
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 80
+    protocol: TCP
+    name: http
+  selector:
+    app: probes-demo
+    type: learning

@@ -1,0 +1,80 @@
+---
+# Kubernetes NetworkPolicy Demo - Pods
+# 3-tier application: Frontend → Backend → Database
+
+# Frontend Pod (exposed to external traffic)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend-pod
+  namespace: k8s-practice
+  labels:
+    app: frontend
+    tier: web
+    type: learning
+spec:
+  containers:
+  - name: nginx
+    image: nginx:alpine
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "200m"
+    ports:
+    - containerPort: 80
+  restartPolicy: Never
+
+---
+# Backend Pod (only receives from frontend)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: backend-pod
+  namespace: k8s-practice
+  labels:
+    app: backend
+    tier: api
+    type: learning
+spec:
+  containers:
+  - name: nginx
+    image: nginx:alpine
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "200m"
+    ports:
+    - containerPort: 8080
+  restartPolicy: Never
+
+---
+# Database Pod (only receives from backend)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: database-pod
+  namespace: k8s-practice
+  labels:
+    app: database
+    tier: data
+    type: learning
+spec:
+  containers:
+  - name: nginx
+    image: nginx:alpine
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "200m"
+    ports:
+    - containerPort: 3306
+  restartPolicy: Never

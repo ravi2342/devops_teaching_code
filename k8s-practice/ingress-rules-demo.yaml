@@ -1,0 +1,38 @@
+---
+# Kubernetes Ingress Rules
+# Routes HTTP traffic based on hostname/path
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app-ingress
+  namespace: k8s-practice
+  labels:
+    app: ingress-demo
+    type: learning
+spec:
+  ingressClassName: nginx  # Requires nginx-ingress controller
+  rules:
+  # Route based on hostname
+  - host: app.local
+    http:
+      paths:
+      # Root path → web-app
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: web-app-service
+            port:
+              number: 80
+  - host: api.local
+    http:
+      paths:
+      # All paths under /api → api-service
+      - path: /api
+        pathType: Prefix
+        backend:
+          service:
+            name: api-service-svc
+            port:
+              number: 80

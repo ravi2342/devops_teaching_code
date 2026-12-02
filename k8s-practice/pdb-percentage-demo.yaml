@@ -1,0 +1,51 @@
+---
+# Kubernetes PodDisruptionBudget - Percentage-based Demo
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pdb-percentage-app
+  namespace: k8s-practice
+  labels:
+    app: pdb-percentage-demo
+    type: learning
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: pdb-percentage-app
+  template:
+    metadata:
+      labels:
+        app: pdb-percentage-app
+        type: learning
+    spec:
+      containers:
+      - name: app
+        image: nginx:alpine
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+        ports:
+        - containerPort: 80
+
+---
+# PDB: Percentage-based
+# Allow disruption of maximum 25% of replicas
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: pdb-percentage
+  namespace: k8s-practice
+  labels:
+    app: pdb-percentage-demo
+    type: learning
+spec:
+  maxUnavailable: "25%"  # Percentage: 25% of replicas (1 out of 4)
+  selector:
+    matchLabels:
+      app: pdb-percentage-app

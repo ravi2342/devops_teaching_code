@@ -1,0 +1,81 @@
+---
+# Pod 1 with labels
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-nodeport-1
+  labels:
+    app: nginx-np
+    environment: demo
+    tier: frontend
+spec:
+  containers:
+  - name: nginx
+    image: nginx:alpine
+    ports:
+    - containerPort: 80
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "200m"
+
+---
+# Pod 2 with labels
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-nodeport-2
+  labels:
+    app: nginx-np
+    environment: demo
+    tier: frontend
+spec:
+  containers:
+  - name: nginx
+    image: nginx:alpine
+    ports:
+    - containerPort: 80
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "200m"
+
+---
+# Pod 3 with labels
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-nodeport-3
+  labels:
+    app: nginx-np
+    environment: demo
+    tier: frontend
+spec:
+  containers:
+  - name: nginx
+    image: nginx:alpine
+    ports:
+    - containerPort: 80
+
+---
+# NodePort Service (Accessible externally on Node IP)
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-nodeport-service
+spec:
+  type: NodePort
+  selector:
+    app: nginx-np
+    environment: demo
+  ports:
+  - port: 80              # Service port (internal)
+    targetPort: 80        # Pod port
+    nodePort: 30080       # External port (30000-32767)
+    protocol: TCP

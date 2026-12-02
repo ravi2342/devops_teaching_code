@@ -1,0 +1,50 @@
+---
+# Kubernetes Pod Anti-Affinity Demo
+# Spread pods across different nodes
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spread-pods
+  namespace: k8s-practice
+  labels:
+    app: affinity-anti-demo
+    type: learning
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: spread-pods
+  template:
+    metadata:
+      labels:
+        app: spread-pods
+        tier: web
+        type: learning
+    spec:
+      affinity:
+        # Try to spread pods across different nodes
+        podAntiAffinity:
+          # Soft preference: try but allow violation
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - spread-pods
+              topologyKey: kubernetes.io/hostname
+      containers:
+      - name: app
+        image: nginx:alpine
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+        ports:
+        - containerPort: 80

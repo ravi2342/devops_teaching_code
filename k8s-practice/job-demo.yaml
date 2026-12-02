@@ -1,0 +1,38 @@
+---
+# Kubernetes Job Demo
+# Jobs run a task to completion (unlike Deployments which run continuously)
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: hello-job
+  namespace: k8s-practice
+  labels:
+    app: job-demo
+    type: learning
+spec:
+  # Run job 3 times (successful completions)
+  completions: 3
+  # Run 2 pods in parallel
+  parallelism: 2
+  # Automatic cleanup after 24 hours
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: job-demo
+    spec:
+      containers:
+      - name: hello
+        image: busybox:latest
+        command: ["sh", "-c"]
+        args: ["echo 'Job running at $(date)' && sleep 5 && echo 'Job completed'"]
+        resources:
+          requests:
+            memory: "32Mi"
+            cpu: "50m"
+          limits:
+            memory: "64Mi"
+            cpu: "100m"
+      # Do not restart pod (Job handles this)
+      restartPolicy: Never

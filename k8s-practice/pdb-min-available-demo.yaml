@@ -1,0 +1,51 @@
+---
+# Kubernetes PodDisruptionBudget - Min Available Demo
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pdb-demo-app
+  namespace: k8s-practice
+  labels:
+    app: pdb-min-demo
+    type: learning
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: pdb-demo-app
+  template:
+    metadata:
+      labels:
+        app: pdb-demo-app
+        type: learning
+    spec:
+      containers:
+      - name: app
+        image: nginx:alpine
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+        ports:
+        - containerPort: 80
+
+---
+# PDB: Minimum Available Pods
+# Must keep at least 1 pod running during disruptions
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: pdb-min-available
+  namespace: k8s-practice
+  labels:
+    app: pdb-min-demo
+    type: learning
+spec:
+  minAvailable: 1  # At least 1 pod must be available
+  selector:
+    matchLabels:
+      app: pdb-demo-app

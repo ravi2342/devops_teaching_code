@@ -1,0 +1,94 @@
+---
+# Kubernetes PersistentVolume (PV) Demo
+# PV: Physical storage in the cluster (provided by admin)
+# PVC: Request for storage (created by user/app)
+
+# Step 1: Create PersistentVolume (hostPath - local storage)
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: demo-pv
+  labels:
+    type: local
+    name: demo-pv
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce  # Only one pod can mount at a time
+  persistentVolumeReclaimPolicy: Delete  # Delete when PVC is deleted
+  hostPath:
+    path: /tmp/k8s-data  # Local path on node (for demo only!)
+
+---
+# Step 2: Create PersistentVolumeClaim (PVC)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: demo-pvc
+  namespace: k8s-practice
+  labels:
+    app: pv-demo
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi  # Request 1Gi from available PVs
+  # Optional: selector to match specific PV
+  # selector:
+  #   matchLabels:
+  #     type: local
+
+---
+# Step 3: Pod that uses PVC
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pv-demo-pod
+  namespace: k8s-practice
+  labels:
+    app: pv-demo
+spec:
+  containers:
+  - name: nginx
+    image: nginx:alpine
+    ports:
+    - containerPort: 80
+    
+    # Mount the PVC as a volume
+    volumeMounts:
+    - name: storage
+      mountPath: /usr/share/nginx/html  # Mount at this path
+    
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "200m"
+  
+  # Define the volume using PVC
+  volumes:
+  - name: storage
+    persistentVolumeClaim:
+      claimName: demo-pvc  # Reference the PVC
+
+---
+# Service to access the pod
+apiVersion: v1
+kind: Service
+metadata:
+  name: pv-demo-service
+  namespace: k8s-practice
+  labels:
+    app: pv-demo
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 80
+    protocol: TCP
+  selector:
+    app: pv-demo

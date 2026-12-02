@@ -1,0 +1,290 @@
+---
+# hostPath Demo - Mount files/directories from host node into pod
+# hostPath volumes mount from the node's filesystem directly into the pod
+# WARNING: Security risk - pod can access host filesystem. Use only in dev/testing or trusted scenarios
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hostpath-basic
+  namespace: k8s-practice
+  labels:
+    app: hostpath-demo
+spec:
+  containers:
+  - name: app
+    image: busybox:latest
+    command:
+      - sh
+      - -c
+      - |
+        echo "=== Accessing hostPath volume ==="
+        echo "Host directory mounted at: /host-data"
+        ls -la /host-data/
+        echo ""
+        echo "Creating file in hostPath..."
+        echo "Created by pod: $HOSTNAME" > /host-data/pod-created.txt
+        echo "Timestamp: $(date)" >> /host-data/pod-created.txt
+        echo "File created!"
+        sleep 300
+    volumeMounts:
+    - name: host-volume
+      mountPath: /host-data
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "200m"
+  
+  volumes:
+  - name: host-volume
+    hostPath:
+      path: /tmp/k8s-hostpath  # Directory on host node
+      type: DirectoryOrCreate  # Create if doesn't exist
+  
+  automountServiceAccountToken: false
+
+---
+# hostPath with different types
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hostpath-types
+  namespace: k8s-practice
+  labels:
+    app: hostpath-demo
+spec:
+  containers:
+  - name: app
+    image: busybox:latest
+    command:
+      - sh
+      - -c
+      - |
+        echo "=== hostPath Type: DirectoryOrCreate ==="
+        ls -la /host-dir
+        echo ""
+        echo "=== hostPath Type: FileOrCreate ==="
+        cat /host-file.txt 2>/dev/null || echo "File is created/empty"
+        echo ""
+        echo "=== hostPath Type: Directory ==="
+        ls -la /host-existing/
+        sleep 300
+    volumeMounts:
+    - name: dir-volume
+      mountPath: /host-dir
+    - name: file-volume
+      mountPath: /host-file.txt
+      subPath: host-file.txt  # Mount specific file
+    - name: existing-vol
+      mountPath: /host-existing
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "200m"
+  
+  volumes:
+  # DirectoryOrCreate: Create if doesn't exist
+  - name: dir-volume
+    hostPath:
+      path: /tmp/k8s-dir
+      type: DirectoryOrCreate
+  
+  # FileOrCreate: Create file if doesn't exist
+  - name: file-volume
+    hostPath:
+      path: /tmp/host-file.txt
+      type: FileOrCreate
+  
+  # Directory: Must already exist
+  - name: existing-vol
+    hostPath:
+      path: /tmp
+      type: Directory
+  
+  automountServiceAccountToken: false
+
+---
+# Deployment with hostPath - Access node's /var/log
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hostpath-app
+  namespace: k8s-practice
+  labels:
+    app: hostpath-demo
+spec:
+  replicas: 1  # Single pod to access specific node
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: hostpath-app
+  template:
+    metadata:
+      labels:
+        app: hostpath-app
+    spec:
+      # nodeSelector to run on specific node (optional)
+      # nodeSelector:
+      #   kubernetes.io/hostname: kind-control-plane
+      
+      containers:
+      - name: app
+        image: nginx:alpine
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        # Mount node's temporary directory
+        - name: node-tmp
+          mountPath: /node-tmp
+        # Mount pod's logs directory
+        - name: pod-data
+          mountPath: /app-data
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+      
+      volumes:
+      # Access host's /tmp directory
+      - name: node-tmp
+        hostPath:
+          path: /tmp
+          type: Directory
+      
+      # Create and use pod-specific directory on host
+      - name: pod-data
+        hostPath:
+          path: /tmp/k8s-app-data
+          type: DirectoryOrCreate
+      
+      automountServiceAccountToken: false
+
+---
+# hostPath with nodeAffinity - Run only on specific nodes
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hostpath-specific-node
+  namespace: k8s-practice
+  labels:
+    app: hostpath-demo
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: hostpath-specific
+  template:
+    metadata:
+      labels:
+        app: hostpath-specific
+    spec:
+      # Affinity ensures pod runs on nodes where we know hostPath exists
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+              - key: kubernetes.io/os
+                operator: In
+                values:
+                - linux
+      
+      containers:
+      - name: logger
+        image: busybox:latest
+        command:
+          - sh
+          - -c
+          - |
+            echo "=== Node Information ==="
+            echo "Hostname: $HOSTNAME"
+            echo "Pod IP: $HOSTNAME"
+            echo ""
+            echo "=== Writing to shared volume ==="
+            echo "Log from pod $HOSTNAME" >> /shared-logs/nodes.log
+            echo "Timestamp: $(date)" >> /shared-logs/nodes.log
+            echo ""
+            echo "=== All pod logs ==="
+            cat /shared-logs/nodes.log
+            sleep 300
+        volumeMounts:
+        - name: node-shared
+          mountPath: /shared-logs
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+      
+      volumes:
+      - name: node-shared
+        hostPath:
+          path: /tmp/k8s-node-logs
+          type: DirectoryOrCreate
+      
+      automountServiceAccountToken: false
+
+---
+# hostPath for config - Read-only mounting host config files
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hostpath-readonly
+  namespace: k8s-practice
+  labels:
+    app: hostpath-demo
+spec:
+  containers:
+  - name: app
+    image: busybox:latest
+    command:
+      - sh
+      - -c
+      - |
+        echo "=== Reading read-only hostPath ==="
+        echo "Attempting to read from read-only mount..."
+        cat /host-config/data.txt 2>/dev/null || echo "File not readable or doesn't exist"
+        echo ""
+        echo "Attempting to write to read-only mount..."
+        echo "test" > /host-config/test.txt 2>/dev/null && echo "Write succeeded (unexpected!)" || echo "Write failed (expected - read-only)"
+        sleep 300
+    volumeMounts:
+    - name: config-volume
+      mountPath: /host-config
+      readOnly: true  # Read-only mount
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "200m"
+  
+  volumes:
+  - name: config-volume
+    hostPath:
+      path: /tmp/k8s-hostpath
+      type: DirectoryOrCreate
+  
+  automountServiceAccountToken: false
