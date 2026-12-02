@@ -1,103 +1,309 @@
-# Terraform EC2 Deployment - Two Approaches
+# 🚀 DevOps Teaching Repository
 
-Complete Terraform code for AWS EC2 deployment with **two architectural patterns** for demonstration.
+Comprehensive learning materials for DevOps practices, tools, and technologies. This repository includes practical scripts, infrastructure-as-code examples, and Kubernetes demonstrations designed for teaching and interview preparation.
 
-## 🎯 Choose Your Approach
+---
 
-### 📁 without_module/ - Flat Structure (Learning & Quick Demo)
-```
-10 files, all resources in root
-├── providers.tf           # AWS provider + S3 backend
-├── main.tf                # EC2 instance
-├── vpc.tf                 # VPC networking
-├── security_groups.tf     # Security rules
-├── iam.tf                 # IAM roles
-├── variables.tf           # All variables
-├── outputs.tf             # Infrastructure outputs
-├── terraform.tfvars       # Your configuration
-└── QUICKSTART.md          # Quick start guide
-```
+## 📁 Repository Structure
 
-**Best For:** Learning Terraform, quick prototypes, simple demos
-**Pros:** Simple structure, easy to understand, all code in one place
-**Cons:** Hard to scale, no code reuse, not production-ready
+### 1️⃣ **shell_scripting_practice/** - Bash DevOps Scripts
+Practical shell scripts for common DevOps tasks. Ideal for learning command-line automation.
 
-### 🏗️ with_module/ - Modular Structure (Production & Best Practices)
-```
-20 files, organized by function
-├── providers.tf           # AWS provider config
-├── main.tf                # Module orchestration
-├── variables.tf           # Root variables
-├── outputs.tf             # Infrastructure outputs
-├── terraform.tfvars       # Your configuration
-├── QUICKSTART.md          # Quick start guide
-└── modules/               # Reusable components
-    ├── vpc/               # VPC, subnets, IGW
-    ├── security_group/    # Security rules
-    ├── iam/               # IAM roles
-    └── ec2/               # EC2 instance
-```
+**Contents:** 9 essential scripts
+- `1_server_health.sh` - Monitor CPU, memory, disk, load average
+- `2_backup.sh` - Create compressed backups with retention policy
+- `3_cleanup_logs.sh` - Remove old logs, compress recent ones
+- `4_docker_cleanup.sh` - Clean up stopped containers and dangling images
+- `5_manage_nginx.sh` - Control web server (start/stop/restart/reload/status)
+- `6_monitor_system.sh` - Display system metrics and top processes
+- `7_deploy_app.sh` - Deploy/update applications from Git
+- `8_check_ssl.sh` - Verify SSL certificate expiration dates
+- `9_monitor_process.sh` - Check process status and resource usage
 
-**Best For:** Production, teams, large projects, code reuse
-**Pros:** Well organized, reusable, scalable, best practices
-**Cons:** More files, slightly steeper learning curve
+**Use Cases:**
+- Automation scripts for system administration
+- Interview preparation (common DevOps questions)
+- Learning shell scripting fundamentals
+- Server maintenance tasks
 
-## 📊 Quick Comparison
-
-| Feature | without_module | with_module |
-|---------|---|---|
-| Files | 10 | 20 |
-| Learning Curve | ✅ Easy | ⚠️ Medium |
-| Code Organization | ⚠️ Flat | ✅ Excellent |
-| Reusability | ❌ No | ✅ Yes |
-| Scalability | ❌ Hard | ✅ Easy |
-| Team Friendly | ⚠️ Okay | ✅ Excellent |
-| Production Ready | ⚠️ Okay | ✅ Yes |
-
-## 🚀 Quick Start
-
-### Step 1: Choose Your Approach
+**Get Started:**
 ```bash
-cd without_module   # For learning
+cd shell_scripting_practice
+./1_server_health.sh
+```
+
+---
+
+### 2️⃣ **python_practice/** - Python DevOps Scripts
+Same functionality as shell scripts but written in Python. Perfect for learning Python automation and comparing shell vs Python approaches.
+
+**Contents:** 9 equivalent Python scripts
+- `1_server_health.py` - System health monitoring
+- `2_backup.py` - Backup creation and compression
+- `3_monitor_process.py` - Process monitoring
+- `4_log_analyzer.py` - Log file analysis and statistics
+- `5_docker_cleanup.py` - Docker resource cleanup
+- `6_cleanup_logs.py` - Log rotation and compression
+- `7_git_deployment.py` - Git-based application deployment
+- `8_service_management.py` - Systemd service control
+- `9_ssl_check.py` - SSL certificate validation
+
+**Use Cases:**
+- Learning Python for DevOps automation
+- Comparing shell scripting vs Python approaches
+- Building complex automation tools
+- Cross-platform DevOps scripts
+
+**Get Started:**
+```bash
+cd python_practice
+python3 1_server_health.py
+python3 3_monitor_process.py nginx
+```
+
+---
+
+### 3️⃣ **terraform_practice/** - Infrastructure as Code
+Complete Terraform examples for AWS EC2 deployment, demonstrating different architectural approaches.
+
+**Sub-folders:**
+- **without_module/** - Flat structure (learning approach)
+  - 10 files in single directory
+  - Best for understanding Terraform basics
+  - Quick prototypes and demos
+  
+- **with_module/** - Modular structure (production approach)
+  - 20 files organized by function
+  - Reusable modules for VPC, IAM, security groups, EC2
+  - Best practices and scalability
+  
+- **jyothi-practice/** - Additional practice materials
+
+**Key Files:**
+- `providers.tf` - AWS provider configuration
+- `main.tf` - Resource definitions
+- `variables.tf` - Input variables
+- `outputs.tf` - Infrastructure outputs
+- `terraform.tfvars` - Configuration values
+- `QUICKSTART.md` - Deployment guide
+
+**Use Cases:**
+- Learning Terraform fundamentals
+- AWS infrastructure deployment
+- Understanding IaC best practices
+- Comparing flat vs modular approaches
+
+**Get Started:**
+```bash
+cd terraform_practice/without_module
 # OR
-cd with_module      # For production
-```
-
-### Step 2: Follow Quick Start Guide
-```bash
+cd terraform_practice/with_module
 cat QUICKSTART.md
 ```
 
-Both approaches:
-1. Create S3 bucket (one-time)
-2. Update terraform.tfvars
-3. Run terraform init → plan → apply
-4. Destroy after demo
+**Cost Info:** All resources within AWS free tier (~$0/month)
 
-## 💰 ⚠️ FREE TIER Cost (IMPORTANT!)
+---
 
-**Both implementations deploy IDENTICAL infrastructure:**
-- ✅ EC2 t3.micro: FREE (750 hours/month, 12 months)
-- ✅ EBS 20GB gp3: FREE (30GB/month included)
-- ✅ VPC & Networking: FREE
-- ✅ IAM: FREE
-- ✅ S3 State: ~$0.01/month
-- **TOTAL: $0/month (within free tier)**
+### 4️⃣ **k8s-practice/** - Kubernetes Manifests
+Extensive collection of Kubernetes YAML examples covering all major Kubernetes concepts and objects.
 
-### ⚠️ To Avoid Charges:
-1. **Destroy immediately after demo** - `terraform destroy`
-2. **Don't allocate Elastic IP without running instance** (costs $3.65/month)
-3. **Keep instance type as t3.micro** (don't upgrade)
-4. **Monitor AWS billing** after free tier expires
+**Topics Covered:**
+- **Core Concepts** - Pods, ReplicaSets, Deployments, StatefulSets
+- **Services** - ClusterIP, NodePort, LoadBalancer, Ingress
+- **Storage** - Volumes (EmptyDir, HostPath), PersistentVolumes, PersistentVolumeClaims
+- **Configuration** - ConfigMaps, Secrets, Init Containers
+- **Networking** - NetworkPolicies, Ingress rules, Affinity policies
+- **Advanced** - Jobs, CronJobs, DaemonSets, HPA (Horizontal Pod Autoscaler)
+- **Security** - RBAC (Role-Based Access Control), Pod Security, Resource Quotas
+- **High Availability** - Pod Disruption Budgets, Taints & Tolerations
 
-### Demo Strategy:
+**File Organization:**
+- `README.md` - Overview and quick start
+- `CLUSTERIP_README.md` - Internal service testing guide
+- `NODEPORT_README.md` - External service testing guide
+- `COMPLETE_GUIDE.md` - Full Kubernetes concepts guide
+- `*-demo.yaml` - Working examples for each concept
+
+**Use Cases:**
+- Learning Kubernetes objects and concepts
+- Understanding service networking
+- Testing deployments and scaling
+- Interview preparation for K8s roles
+
+**Get Started:**
 ```bash
-terraform apply         # Create resources (~1 min)
-# Show demo (5-10 min)
-terraform destroy       # Delete resources (~1 min)
-# Verify no running instances
-aws ec2 describe-instances --query 'Reservations[].Instances[].State.Name'
+cd k8s-practice
+# Read main guide
+cat README.md
+# Apply example deployment
+kubectl apply -f deployment-demo.yaml
 ```
+
+---
+
+### 5️⃣ **java_practice/** - Java Application with Docker
+Complete Java/Maven application with Docker containerization examples.
+
+**Contents:**
+- `pom.xml` - Maven project configuration
+- `src/` - Java application source code
+- `Dockerfile` - Single-stage Docker image
+- `Dockerfile.multistage` - Multi-stage Docker image (optimized)
+- `docker-compose.yml` - Docker Compose orchestration
+- `Jenkinsfile` - CI/CD pipeline definition
+- `DOCKER.md` - Detailed Docker guide
+
+**Use Cases:**
+- Learning Java application containerization
+- Understanding Docker best practices
+- Building multi-stage Docker images
+- Introduction to CI/CD pipelines
+- Docker Compose for local development
+
+**Get Started:**
+```bash
+cd java_practice
+docker build -t java-app .
+docker run java-app
+# OR
+docker-compose up
+```
+
+---
+
+## 🎯 Learning Paths
+
+### Path 1: Shell Scripting Fundamentals
+```
+shell_scripting_practice/ 
+  ↓
+Review each script (1-9) with detailed comments
+  ↓
+Run scripts on local machine or VM
+  ↓
+Understand command-line tools (top, free, docker, git, openssl)
+```
+
+### Path 2: Python for DevOps
+```
+python_practice/
+  ↓
+Compare Python scripts with shell equivalents
+  ↓
+Understand os.popen() and subprocess modules
+  ↓
+Extend scripts with error handling and logging
+```
+
+### Path 3: Infrastructure as Code (Terraform)
+```
+terraform_practice/without_module/  (Start here)
+  ↓
+Understand basic HCL syntax
+  ↓
+Deploy to AWS free tier
+  ↓
+terraform_practice/with_module/  (Advanced)
+  ↓
+Learn modular architecture
+  ↓
+Reuse and extend modules
+```
+
+### Path 4: Container & Orchestration
+```
+java_practice/
+  ↓
+Learn Docker concepts and multi-stage builds
+  ↓
+k8s-practice/
+  ↓
+Understand Kubernetes objects
+  ↓
+Deploy and test services
+```
+
+---
+
+## 🚀 Quick Start by Role
+
+### 👨‍💻 Beginner DevOps Engineer
+1. Start with `shell_scripting_practice/` - Learn automation basics
+2. Move to `python_practice/` - Expand to Python automation
+3. Try `terraform_practice/without_module/` - Intro to IaC
+
+### 🏢 Intermediate DevOps Engineer
+1. Review `terraform_practice/with_module/` - Learn best practices
+2. Explore `k8s-practice/` - Kubernetes fundamentals
+3. Build on `java_practice/` - Containerization and CI/CD
+
+### 🏗️ Advanced/SRE
+1. Master `terraform_practice/with_module/` - Production patterns
+2. Deep dive into `k8s-practice/` - All advanced topics
+3. Implement in `java_practice/` - Full stack automation
+
+### 🎓 Interview Preparation
+- **Linux Admin Questions** → `shell_scripting_practice/`
+- **Python Automation** → `python_practice/`
+- **Infrastructure** → `terraform_practice/`
+- **Kubernetes** → `k8s-practice/`
+- **Docker/CI-CD** → `java_practice/`
+
+---
+
+## 📊 Skills Covered
+
+| Skill | Folder | Level |
+|-------|--------|-------|
+| Shell Scripting | `shell_scripting_practice/` | Beginner |
+| Python Automation | `python_practice/` | Beginner |
+| Terraform/IaC | `terraform_practice/` | Intermediate |
+| Kubernetes | `k8s-practice/` | Intermediate |
+| Docker | `java_practice/` | Beginner |
+| CI/CD Pipelines | `java_practice/` | Intermediate |
+| AWS | `terraform_practice/` | Intermediate |
+
+---
+
+## 🔧 Requirements
+
+- **Shell Scripts**: Linux/macOS with bash, Docker, git, openssl
+- **Python Scripts**: Python 3.6+
+- **Terraform**: Terraform 1.0+, AWS CLI, AWS Account (free tier)
+- **Kubernetes**: kubectl, Kind/Minikube, Docker
+- **Java**: Java 11+, Maven, Docker
+
+---
+
+## 📝 Notes
+
+- All scripts include detailed comments for educational purposes
+- Code is intentionally simple and readable, not production-optimized
+- Each folder contains its own README.md with detailed instructions
+- Free tier compatible where applicable
+- Scripts are cross-platform compatible (Linux/macOS)
+
+---
+
+## 🤝 Contributing
+
+This repository is designed for teaching and learning. Feel free to:
+- Modify scripts for your use cases
+- Add more examples and explanations
+- Create variations and experiments
+- Share improvements
+
+---
+
+## 📚 Additional Resources
+
+Refer to individual folder README.md files for:
+- Detailed setup instructions
+- Code walkthroughs and explanations
+- Real-world use cases
+- Troubleshooting guides
+- Advanced configurations
 
 **Cost: $0 ✅**
 
